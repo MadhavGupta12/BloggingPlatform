@@ -1,20 +1,665 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My Blog</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlogHub - Professional Blogging Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.ckeditor.com/ckeditor5/40.2.0/classic/ckeditor.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="./style.css" rel="stylesheet">
 </head>
-<body>
-  <h1>📝 My Blogging Platform</h1>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen overflow-x-hidden">
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="fixed inset-0 bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center z-50">
+    <div class="text-center text-white">
+      <div class="animate-bounce-in">
+        <i class="fas fa-blog text-6xl mb-4 opacity-90"></i>
+        <h1 class="text-4xl font-bold mb-2 text-shadow-lg">BlogHub</h1>
+        <p class="text-lg opacity-90">Getting everything ready for you...</p>
+        <div class="flex justify-center space-x-2">
+          <div class="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+          <div class="w-3 h-3 bg-white rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+          <div class="w-3 h-3 bg-white rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <h3>Add Blog</h3>
-  <input id="title" placeholder="Blog title"><br><br>
-  <textarea id="content" placeholder="Blog content"></textarea><br><br>
-  <button onclick="addBlog()">Add Blog</button>
+  <!-- Navigation -->
+  <nav class="glass-effect shadow-lg sticky top-0 z-40 animate-slide-up">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="flex items-center space-x-2">
+              <div class="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center">
+                <i class="fas fa-blog text-white text-sm"></i>
+              </div>
+              <h1 class="text-2xl font-bold gradient-primary bg-clip-text text-transparent">BlogHub</h1>
+            </div>
+          </div>
+          <div class="hidden md:block ml-10">
+            <div class="flex items-baseline space-x-1">
+              <a href="#" onclick="showSection('home')" class="nav-link relative px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-indigo-600 transition-all duration-200 group">
+                <i class="fas fa-home mr-2"></i>Home
+                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-600 group-hover:w-full transition-all duration-200"></span>
+              </a>
+              <a href="#" onclick="showSection('blogs')" class="nav-link relative px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-indigo-600 transition-all duration-200 group">
+                <i class="fas fa-blog mr-2"></i>Blogs
+                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-600 group-hover:w-full transition-all duration-200"></span>
+              </a>
+              <a href="#" onclick="showSection('create')" class="nav-link relative px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-indigo-600 transition-all duration-200 group">
+                <i class="fas fa-pen-fancy mr-2"></i>Write
+                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-600 group-hover:w-full transition-all duration-200"></span>
+              </a>
+              <a href="#" onclick="showSection('profile')" class="nav-link relative px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-indigo-600 transition-all duration-200 group">
+                <i class="fas fa-user mr-2"></i>Profile
+                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-600 group-hover:w-full transition-all duration-200"></span>
+              </a>
+              <a href="#" onclick="showSection('news')" class="nav-link relative px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-indigo-600 transition-all duration-200 group">
+                <i class="fas fa-newspaper mr-2"></i>News
+                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-600 group-hover:w-full transition-all duration-200"></span>
+              </a>
+              <a href="#" onclick="showSection('promptEnhancer')" class="nav-link relative px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-indigo-600 transition-all duration-200 group">
+                <i class="fas fa-magic mr-2"></i>AI Prompt
+                <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-600 group-hover:w-full transition-all duration-200"></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <!-- Theme Toggle -->
+          <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200 tooltip" data-tooltip="Toggle Theme">
+            <i class="fas fa-moon text-gray-600"></i>
+          </button>
 
-  <h3>All Blogs</h3>
-  <div id="blogs"></div>
+          <!-- Search -->
+          <div class="hidden md:block">
+            <div class="relative">
+            <input type="text" id="searchInput" placeholder="What are you in the mood for? Search away! 🔍" class="w-64 pl-10 pr-4 py-2 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-search text-gray-400"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auth Buttons -->
+          <div id="authButtons" class="flex items-center space-x-2">
+            <button onclick="showAuthModal('login')" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 transform hover:scale-105 shadow-lg">
+              <i class="fas fa-sign-in-alt mr-2"></i>Login
+            </button>
+            <button onclick="showAuthModal('register')" class="bg-white hover:bg-gray-50 text-indigo-600 border-2 border-indigo-600 px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 transform hover:scale-105 shadow-lg">
+              <i class="fas fa-user-plus mr-2"></i>Sign Up
+            </button>
+          </div>
+
+          <!-- User Menu -->
+          <div id="userMenu" class="hidden flex items-center space-x-3">
+            <div class="relative">
+              <button id="userDropdownBtn" class="flex items-center space-x-2 p-2 rounded-full hover:bg-gray-100 transition-colors duration-200">
+                <div class="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center">
+                  <i class="fas fa-user text-white text-xs"></i>
+                </div>
+                <span id="userName" class="text-sm font-medium text-gray-700 hidden sm:block"></span>
+                <i class="fas fa-chevron-down text-gray-500 text-xs"></i>
+              </button>
+              <div id="userDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 hidden">
+                <a href="#" onclick="showSection('profile')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <i class="fas fa-user mr-2"></i>My Profile
+                </a>
+                <a href="#" onclick="showSection('create')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <i class="fas fa-pen mr-2"></i>Write Blog
+                </a>
+                <div class="border-t border-gray-100"></div>
+                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                  <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Home Section -->
+    <section id="homeSection" class="section">
+      <!-- Hero Section -->
+      <div class="text-center mb-16 animate-fade-in">
+        <div class="floating-animation mb-6">
+          <i class="fas fa-blog text-7xl text-indigo-600 mb-4"></i>
+        </div>
+        <h2 class="text-6xl font-bold text-gray-900 mb-6 text-shadow">
+          <span id="timeGreeting">Hey there! Welcome to <span class="gradient-primary bg-clip-text text-transparent">BlogHub</span> 👋</span>
+        </h2>
+        <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+          This is where your stories come to life! Whether you're sharing your morning coffee thoughts,
+          your latest adventures, or deep dives into topics you love - we've got you covered.
+          Join our friendly community of writers and readers who are passionate about great content.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mb-12">
+          <button onclick="showSection('create')" class="group bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl">
+            <i class="fas fa-pen-fancy mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+            Start Writing
+            <div class="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+          </button>
+          <button onclick="showSection('blogs')" class="group bg-white hover:bg-gray-50 text-indigo-600 border-2 border-indigo-600 px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+            <i class="fas fa-compass mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+            Explore Blogs
+          </button>
+        </div>
+
+        <!-- Animated Scroll Indicator -->
+        <div class="animate-bounce">
+          <div class="w-6 h-10 border-2 border-indigo-600 rounded-full mx-auto flex justify-center">
+            <div class="w-1 h-3 bg-indigo-600 rounded-full mt-2 animate-pulse"></div>
+          </div>
+          <p class="text-sm text-gray-500 mt-2">Scroll to explore</p>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+        <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover animate-slide-up" style="animation-delay: 0.1s">
+          <div class="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4 transform rotate-3 hover:rotate-0 transition-transform duration-300">
+            <i class="fas fa-edit text-2xl text-white"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">✍️ Your Writing Buddy</h3>
+          <p class="text-gray-600">Write like you speak! Our editor makes formatting as easy as typing a text message.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover animate-slide-up" style="animation-delay: 0.2s">
+          <div class="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4 transform -rotate-3 hover:rotate-0 transition-transform duration-300">
+            <i class="fas fa-users text-2xl text-white"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">Community</h3>
+          <p class="text-gray-600">Connect with writers and readers from around the world</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover animate-slide-up" style="animation-delay: 0.3s">
+          <div class="w-16 h-16 gradient-accent rounded-2xl flex items-center justify-center mx-auto mb-4 transform rotate-3 hover:rotate-0 transition-transform duration-300">
+            <i class="fas fa-search text-2xl text-white"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">🔍 Treasure Hunt</h3>
+          <p class="text-gray-600">Stumble upon hidden gems! Our search helps you find exactly what you're in the mood for.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover animate-slide-up" style="animation-delay: 0.4s">
+          <div class="w-16 h-16 gradient-success rounded-2xl flex items-center justify-center mx-auto mb-4 transform -rotate-3 hover:rotate-0 transition-transform duration-300">
+            <i class="fas fa-chart-line text-2xl text-white"></i>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">📊 Your Progress</h3>
+          <p class="text-gray-600">See how your words are touching hearts! Track views, likes, and what resonates with readers.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Stats -->
+      <div class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-3xl p-8 text-white animate-fade-in">
+        <div class="text-center mb-8">
+          <h3 class="text-3xl font-bold mb-2">🌟 Join Our Awesome Community</h3>
+          <p class="text-indigo-100">We're not just users - we're friends sharing our journeys together!</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div class="text-center">
+            <div class="text-4xl font-bold mb-2 animate-pulse-slow" id="writersCount">1,247</div>
+            <div class="text-indigo-100">Active Writers</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl font-bold mb-2 animate-pulse-slow" id="blogsCount">5,891</div>
+            <div class="text-indigo-100">Published Blogs</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl font-bold mb-2 animate-pulse-slow" id="readsCount">127.5K</div>
+            <div class="text-indigo-100">Total Reads</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl font-bold mb-2 animate-pulse-slow" id="likesCount">89.2K</div>
+            <div class="text-indigo-100">Community Likes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Call to Action -->
+      <div class="text-center mt-16 animate-fade-in">
+        <h3 class="text-3xl font-bold text-gray-900 mb-4">Ready to Start Your Blogging Journey?</h3>
+        <p class="text-gray-600 mb-8 max-w-2xl mx-auto">
+          Join thousands of writers who have already discovered the power of BlogHub.
+          Your next great story is just a few clicks away.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <button onclick="showAuthModal('register')" class="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg">
+            <i class="fas fa-heart mr-2"></i>Let's Get Started!
+          </button>
+          <button onclick="showSection('blogs')" class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-8 py-3 rounded-full font-semibold transition-all duration-300">
+            <i class="fas fa-compass mr-2"></i>Take a Look Around
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blogs Section -->
+    <section id="blogsSection" class="section hidden">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-3xl font-bold text-gray-900">Latest Blogs</h2>
+        <div class="flex space-x-2">
+          <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All Categories</option>
+            <option value="Technology">Technology</option>
+            <option value="Lifestyle">Lifestyle</option>
+            <option value="Travel">Travel</option>
+            <option value="Food">Food</option>
+          </select>
+        </div>
+      </div>
+      <div id="blogs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Blogs will be loaded here -->
+      </div>
+      <div id="pagination" class="flex justify-center mt-12">
+        <!-- Pagination will be loaded here -->
+      </div>
+    </section>
+
+    <!-- Create Blog Section -->
+    <section id="createSection" class="section hidden">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">✍️ Share Your Story</h2>
+        <p class="text-gray-600 mb-8">Every great story starts with a single word. What's yours going to be?</p>
+        <div class="bg-white rounded-xl shadow-lg p-8">
+          <form id="blogForm" onsubmit="addBlog(event)" class="space-y-6">
+            <div>
+              <label for="title" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-heading text-indigo-600 mr-2"></i>Give your story a catchy title
+              </label>
+              <input
+                type="text"
+                id="title"
+                placeholder="Something that makes people go 'Ooh, I need to read this!' ✨"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-lg transition-all duration-200"
+                required
+              >
+            </div>
+            <div>
+              <label for="category" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-tag text-indigo-600 mr-2"></i>What's it about?
+              </label>
+              <select id="category" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200">
+                <option value="">Pick a category that fits best 🎯</option>
+                <option value="Technology">💻 Technology</option>
+                <option value="Lifestyle">🌟 Lifestyle</option>
+                <option value="Travel">✈️ Travel</option>
+                <option value="Food">🍕 Food</option>
+                <option value="Business">💼 Business</option>
+                <option value="Health">💪 Health</option>
+              </select>
+            </div>
+            <div>
+              <label for="content" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-pen-fancy text-indigo-600 mr-2"></i>Now, let your creativity flow!
+              </label>
+              <textarea
+                id="content"
+                placeholder="Pour your heart out here... Don't worry about perfection, just be you! 💭"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                rows="10"
+                required
+              ></textarea>
+              <p class="text-xs text-gray-500 mt-2">
+                <i class="fas fa-lightbulb mr-1"></i>Pro tip: Write like you're talking to a friend over coffee ☕
+              </p>
+            </div>
+            <div class="flex justify-end space-x-4">
+              <button type="button" onclick="showSection('blogs')" class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition duration-200">
+                <i class="fas fa-times mr-2"></i>Maybe Later
+              </button>
+              <button
+                type="submit"
+                class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-lg font-medium transition duration-200 transform hover:scale-105 shadow-lg"
+              >
+                <i class="fas fa-rocket mr-2"></i>Launch Your Story!
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profileSection" class="section hidden">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold text-gray-900 mb-8">✨ Your Creative Space</h2>
+        <div class="bg-white rounded-xl shadow-lg p-8">
+          <div id="profileContent">
+            <!-- Profile content will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="newsSection" class="section hidden">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-3xl font-bold text-gray-900">Global News & Tech</h2>
+        <div class="relative">
+          <input 
+            type="text" 
+            id="newsSearchInput" 
+            placeholder="Search news..." 
+            class="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            onkeypress="if(event.key === 'Enter') searchNews(this.value)"
+          >
+          <button 
+            onclick="searchNews(document.getElementById('newsSearchInput').value)"
+            class="absolute right-2 top-2 text-gray-400 hover:text-indigo-600"
+          >
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+      </div>
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- News articles will be loaded here -->
+      </div>
+    </section>
+
+    <!-- Prompt Enhancer Section -->
+    <section id="promptEnhancerSection" class="section hidden">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+          <h2 class="text-4xl font-bold text-gray-900 mb-3">
+            <i class="fas fa-magic text-indigo-600 mr-3"></i>AI Prompt Enhancer
+          </h2>
+          <p class="text-lg text-gray-600">Transform your prompts into powerful, effective instructions</p>
+        </div>
+
+        <!-- Enhancement Form -->
+        <div class="glass-effect rounded-2xl p-8 mb-8">
+          <form id="promptEnhancerForm" onsubmit="enhancePrompt(event)">
+            <div class="mb-6">
+              <label for="originalPrompt" class="block text-sm font-semibold text-gray-700 mb-2">
+                <i class="fas fa-pen text-indigo-600 mr-2"></i>Your Original Prompt
+              </label>
+              <textarea
+                id="originalPrompt"
+                rows="6"
+                placeholder="Enter your prompt here... (e.g., 'Write a blog post about AI')"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 resize-none"
+                required
+                minlength="10"
+                maxlength="5000"
+              ></textarea>
+              <div class="flex justify-between items-center mt-2">
+                <span class="text-sm text-gray-500">
+                  <span id="promptCharCount">0</span> / 5000 characters
+                </span>
+                <span class="text-sm text-gray-500">Minimum 10 characters</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <label for="promptContext" class="block text-sm font-semibold text-gray-700 mb-2">
+                  <i class="fas fa-info-circle text-indigo-600 mr-2"></i>Context (Optional)
+                </label>
+                <textarea
+                  id="promptContext"
+                  rows="3"
+                  placeholder="Provide additional context..."
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 resize-none"
+                  maxlength="1000"
+                ></textarea>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <label for="targetAudience" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-users text-indigo-600 mr-2"></i>Target Audience
+                  </label>
+                  <select
+                    id="targetAudience"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                  >
+                    <option value="general">General</option>
+                    <option value="technical">Technical</option>
+                    <option value="creative">Creative</option>
+                    <option value="business">Business</option>
+                    <option value="academic">Academic</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="outputFormat" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-file-alt text-indigo-600 mr-2"></i>Output Format
+                  </label>
+                  <select
+                    id="outputFormat"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                  >
+                    <option value="detailed">Detailed</option>
+                    <option value="concise">Concise</option>
+                    <option value="structured">Structured</option>
+                    <option value="conversational">Conversational</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center mb-6">
+              <input
+                type="checkbox"
+                id="includeExamples"
+                class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+              >
+              <label for="includeExamples" class="ml-2 text-sm text-gray-700">
+                <i class="fas fa-lightbulb text-yellow-500 mr-1"></i>Include examples in enhanced prompt
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full gradient-primary text-white font-semibold py-4 px-6 rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"
+            >
+              <i class="fas fa-wand-magic-sparkles mr-2"></i>
+              Enhance My Prompt
+            </button>
+          </form>
+        </div>
+
+        <!-- Results Section -->
+        <div id="enhancementResults" class="hidden">
+          <!-- Analysis Card -->
+          <div class="glass-effect rounded-2xl p-6 mb-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">
+              <i class="fas fa-chart-line text-green-600 mr-2"></i>Analysis
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="text-center p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg">
+                <div class="text-3xl font-bold text-indigo-600" id="clarityScore">0</div>
+                <div class="text-sm text-gray-600 mt-1">Clarity Score</div>
+              </div>
+              <div class="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg">
+                <div class="text-3xl font-bold text-green-600" id="improvementScore">0</div>
+                <div class="text-sm text-gray-600 mt-1">Improvement</div>
+              </div>
+              <div class="text-center p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg">
+                <div class="text-3xl font-bold text-purple-600" id="wordCount">0</div>
+                <div class="text-sm text-gray-600 mt-1">Words</div>
+              </div>
+              <div class="text-center p-4 bg-gradient-to-br from-orange-50 to-red-50 rounded-lg">
+                <div class="text-3xl font-bold text-orange-600" id="improvementCount">0</div>
+                <div class="text-sm text-gray-600 mt-1">Improvements</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enhanced Prompt Card -->
+          <div class="glass-effect rounded-2xl p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl font-bold text-gray-900">
+                <i class="fas fa-sparkles text-yellow-500 mr-2"></i>Enhanced Prompt
+              </h3>
+              <button
+                onclick="copyEnhancedPrompt()"
+                class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 flex items-center"
+              >
+                <i class="fas fa-copy mr-2"></i>Copy
+              </button>
+            </div>
+            <div id="enhancedPromptText" class="bg-gray-50 p-6 rounded-lg border border-gray-200 whitespace-pre-wrap font-mono text-sm"></div>
+          </div>
+
+          <!-- Improvements List -->
+          <div class="glass-effect rounded-2xl p-6 mb-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">
+              <i class="fas fa-list-check text-blue-600 mr-2"></i>What We Improved
+            </h3>
+            <ul id="improvementsList" class="space-y-2"></ul>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-4">
+            <button
+              onclick="resetPromptEnhancer()"
+              class="flex-1 bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-lg hover:bg-gray-300 transition-all duration-200"
+            >
+              <i class="fas fa-redo mr-2"></i>Try Another
+            </button>
+            <button
+              onclick="showRatingModal()"
+              class="flex-1 gradient-primary text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transition-all duration-200"
+            >
+              <i class="fas fa-star mr-2"></i>Rate This Enhancement
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="enhancementLoading" class="hidden text-center py-12">
+          <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-indigo-600 mb-4"></div>
+          <p class="text-lg text-gray-600">Enhancing your prompt with AI magic...</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 hover:scale-100">
+      <div class="p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h3 id="authTitle" class="text-3xl font-bold text-gray-900">Welcome Back! 👋</h3>
+          <button onclick="closeAuthModal()" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="login(event)" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-2">
+              <i class="fas fa-envelope text-indigo-600 mr-2"></i>Your Email
+            </label>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="you@awesome.com"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+              required
+            >
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-2">
+              <i class="fas fa-lock text-indigo-600 mr-2"></i>Password
+            </label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Shhh... it's a secret! 🤫"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+              required
+            >
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+          >
+            <i class="fas fa-sign-in-alt mr-2"></i>Let's Go!
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" onsubmit="register(event)" class="space-y-4 hidden">
+          <div>
+            <label for="registerName" class="block text-sm font-medium text-gray-700 mb-2">
+              <i class="fas fa-user text-indigo-600 mr-2"></i>What should we call you?
+            </label>
+            <input
+              type="text"
+              id="registerName"
+              placeholder="Your awesome name"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+              required
+            >
+          </div>
+          <div>
+            <label for="registerEmail" class="block text-sm font-medium text-gray-700 mb-2">
+              <i class="fas fa-envelope text-indigo-600 mr-2"></i>Your Email Address
+            </label>
+            <input
+              type="email"
+              id="registerEmail"
+              placeholder="you@awesome.com"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+              required
+            >
+          </div>
+          <div>
+            <label for="registerPassword" class="block text-sm font-medium text-gray-700 mb-2">
+              <i class="fas fa-key text-indigo-600 mr-2"></i>Create a Strong Password
+            </label>
+            <input
+              type="password"
+              id="registerPassword"
+              placeholder="Make it memorable but secure! 🔐"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+              required
+            >
+            <p class="text-xs text-gray-500 mt-1">
+              <i class="fas fa-info-circle mr-1"></i>At least 6 characters, please!
+            </p>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+          >
+            <i class="fas fa-rocket mr-2"></i>Join the Community!
+          </button>
+        </form>
+
+        <div class="mt-6 text-center">
+          <button id="switchAuth" onclick="switchAuthMode()" class="text-indigo-600 hover:text-indigo-500 text-sm font-medium transition-colors duration-200">
+            Don't have an account? Sign up
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loadingSpinner" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-8 flex items-center space-x-4">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+      <span class="text-gray-700">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden">
+    <span id="toastMessage"></span>
+  </div>
 
   <script src="script.js"></script>
+  <script src="prompt-enhancer.js"></script>
 </body>
 </html>
