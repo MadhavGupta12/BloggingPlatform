@@ -1,5 +1,5 @@
-# Use Node.js LTS version
-FROM node:18-alpine
+# Use Node.js LTS version (20.x required for MongoDB driver compatibility)
+FROM node:20-alpine
 
 # Create app directory
 WORKDIR /usr/src/app

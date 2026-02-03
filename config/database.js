@@ -2,6 +2,15 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
+    // Validate MongoDB URI before attempting connection
+    if (!process.env.MONGODB_URI) {
+      throw new Error('MONGODB_URI environment variable is not set. Please configure your cloud MongoDB connection string.');
+    }
+    
+    if (process.env.MONGODB_URI.includes('localhost:27017')) {
+      console.warn('⚠️  WARNING: Using localhost MongoDB connection. This will NOT work in production! Please use MongoDB Atlas or another cloud provider.');
+    }
+    
     const conn = await mongoose.connect(process.env.MONGODB_URI);
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);

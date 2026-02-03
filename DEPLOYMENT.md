@@ -8,7 +8,9 @@ Before deploying, ensure you have:
 - ✅ Your code pushed to GitHub
 - ✅ A MongoDB Atlas account (free tier works great)
 - ✅ An account on your chosen deployment platform
-- ✅ Node.js installed locally for testing
+- ✅ Node.js 20+ installed locally for testing
+
+> ⚠️ **Important:** This application requires **Node.js 20.x or higher** due to MongoDB driver dependencies. The Dockerfile has been configured with Node 20-alpine, but ensure your local development environment also uses Node 20+.
 
 ---
 
@@ -241,6 +243,27 @@ npm start
 2. Ensure MongoDB URI is correct
 3. Verify environment variables are set
 4. Make sure `npm start` works locally
+
+### ❌ "ECONNREFUSED ::1:27017" (Render Deployment Failed)
+
+**This error means your app is trying to connect to localhost MongoDB instead of cloud MongoDB Atlas.**
+
+**Solution:**
+1. Go to your Render dashboard → Your Web Service → "Environment"
+2. Add/update these environment variables:
+   ```
+   MONGODB_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/bloggingPlatform
+   NODE_ENV=production
+   JWT_SECRET=your-super-secret-key
+   PORT=3000
+   ```
+3. **Redeploy** your service (click "Deploy" in dashboard)
+4. If using Railway/Vercel, ensure MONGODB_URI is set in Variables tab
+
+**To get your MongoDB Atlas connection string:**
+1. Go to https://cloud.mongodb.com
+2. Click "Connect" → "Connect your application"
+3. Copy the connection string and replace `<password>` with your database user password
 
 ### ❌ Database Connection Failed
 
